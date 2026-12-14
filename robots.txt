@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://havihub.github.io/sitemap.xml
