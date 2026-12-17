@@ -11,9 +11,9 @@
     content="Launcher libre y de código abierto para Minecraft Java Edition, en Windows y Linux. Mods y modpacks de CurseForge y Modrinth en un solo lugar, sin anuncios ni telemetría."
     data-en-content="A free and open-source launcher for Minecraft Java Edition, for Windows and Linux. Mods and modpacks from CurseForge and Modrinth in one place, with no ads and no telemetry.">
   <meta name="theme-color" content="#0e0f12">
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="/assets/icon-64.png" sizes="64x64" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/icon-180.png">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="canonical" href="https://havihub.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Havi Hub">
@@ -55,9 +55,9 @@
 }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <link rel="preload" href="/assets/fonts/JetBrainsMonoNL-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/JetBrainsMonoNL-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script src="/assets/script.js" defer></script>
+  <script src="assets/script.js" defer></script>
 </head>
 
 <body>
@@ -171,10 +171,10 @@
             Hub can look like the CurseForge app or like the Modrinth app. Both layouts have every feature, and you can
             switch between them whenever you like.</span></p>
         <div class="flex flex-col xl:flex-row items-center justify-center gap-4">
-          <a class="w-full xl:w-[40%]" href="/assets/shots/cf/es/home.webp" data-lb aria-haspopup="dialog"><img class="w-full" data-shot="home" src="/assets/shots/cf/es/home.webp" draggable="false"
+          <a class="w-full xl:w-[40%]" href="assets/shots/cf/es/home.webp" data-lb aria-haspopup="dialog"><img class="w-full" data-shot="home" src="assets/shots/cf/es/home.webp" draggable="false"
             alt="La página de inicio de Havi Hub, estilo CurseForge"
             data-en-alt="The Havi Hub home page, CurseForge style"></a>
-          <a class="w-full xl:w-[40%]" href="/assets/shots/mr/es/home.webp" data-lb aria-haspopup="dialog"><img class="w-full" data-shot="home" src="/assets/shots/mr/es/home.webp" draggable="false"
+          <a class="w-full xl:w-[40%]" href="assets/shots/mr/es/home.webp" data-lb aria-haspopup="dialog"><img class="w-full" data-shot="home" src="assets/shots/mr/es/home.webp" draggable="false"
             alt="La página de inicio de Havi Hub, estilo Modrinth" data-en-alt="The Havi Hub home page, Modrinth style"></a>
         </div>
 
@@ -248,7 +248,7 @@
   <dialog class="lb" id="lb" aria-label="Capturas" data-en-aria-label="Screenshots" tabindex="-1">
     <div class="lb-bg"></div>
     <div class="lb-stage"><img class="lb-img"
-        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" draggable="false">
+        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" draggable="false" aria-describedby="lb-cap">
     </div>
     <div class="lb-bar lb-ui">
       <p class="lb-count" aria-live="polite"></p>
@@ -281,6 +281,7 @@
         <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
           d="m9.5 5 7 7-7 7" />
       </svg></button>
+    <p class="lb-cap lb-ui" id="lb-cap" aria-live="polite"></p>
   </dialog>
 </body>
 

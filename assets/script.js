@@ -104,9 +104,54 @@
   });
 
   /* ------------------------------------------------------------ screenshot viewer */
-  // Every screenshot on the page opens here: zoom with the wheel, a pinch, the
-  // buttons or a double click; drag to move around; arrows, keys or a swipe to
-  // go to the next one.
+  // The screenshots on the page open here, and from there every screenshot in
+  // the current language can be seen: zoom with the wheel, a pinch, the buttons
+  // or a double click; drag to move around; arrows, keys or a swipe to go to
+  // the next one.
+
+  // name of the file, what it shows in Spanish and English and, for some, the
+  // title and text under it in each language
+  var SHOTS = [
+    ["home", "La página de inicio de Havi Hub", "The Havi Hub home page"],
+    ["new-instance", "La ventana para crear una instancia", "The window for creating an instance",
+      "Crear una instancia.", "Elige la versión de Minecraft y el cargador de mods: Fabric, Quilt, Forge o NeoForge.",
+      "Creating an instance.", "Choose the Minecraft version and the mod loader: Fabric, Quilt, Forge or NeoForge."],
+    ["browse", "Una lista de proyectos con filtros", "A list of projects with filters",
+      "Explorar.", "Mods y modpacks filtrados por versión del juego, cargador y categoría.",
+      "Browse.", "Mods and modpacks filtered by game version, mod loader and category."],
+    ["servers", "El buscador de servidores", "The server browser",
+      "Servidores.", "Los servidores más conocidos y la lista de Modrinth en un solo buscador, con su ping y un botón para entrar a jugar.",
+      "Servers.", "The best-known servers and Modrinth's list in one browser, with each server's ping and a button to join and play."],
+    ["gallery", "La página de capturas de Havi Hub", "The Havi Hub screenshots page",
+      "Capturas.", "Las capturas de todos tus perfiles, ordenadas por día y con filtros por perfil, grupo, versión y fecha.",
+      "Screenshots.", "The screenshots from all your profiles, sorted by day, with filters for profile, group, version and date."],
+    ["skins", "El visor de skins de Havi Hub", "The Havi Hub skin viewer",
+      "Skins.", "Tu skin en un mundo de Minecraft, con las animaciones del juego.",
+      "Skins.", "Your skin in a Minecraft world, with the game's own animations."],
+    ["import", "La ventana para importar perfiles desde otro launcher", "The window for importing profiles from another launcher",
+      "Importar perfiles.", "Trae tus perfiles desde CurseForge, Modrinth y Prism Launcher, de uno o de los tres a la vez.",
+      "Importing profiles.", "Bring your profiles over from CurseForge, Modrinth and Prism Launcher, from one of them or all three at once."],
+    ["season-halloween", "Havi Hub con el tema de Halloween", "Havi Hub with the Halloween theme",
+      "Halloween.", "Del 25 de octubre al 1 de noviembre: calabazas y murciélagos de Minecraft, la luna del juego y sustos que se pueden desactivar.",
+      "Halloween.", "From October 25 to November 1: Minecraft pumpkins and bats, the game's moon and scares that can be turned off."],
+    ["season-christmas", "Havi Hub con el tema de Navidad", "Havi Hub with the Christmas theme",
+      "Navidad.", "Del 1 al 26 de diciembre: la nevada de Minecraft, luces y un trineo con renos.",
+      "Christmas.", "From December 1 to 26: Minecraft's snowfall, lights and a reindeer sleigh."],
+    ["season-newyear", "Havi Hub con el tema de Año Nuevo", "Havi Hub with the New Year theme",
+      "Año Nuevo.", "Del 27 de diciembre al 2 de enero: una cuenta regresiva y los fuegos artificiales del juego a las 00:00.",
+      "New Year.", "From December 27 to January 2: a countdown and the game's fireworks at midnight."]
+  ];
+  // each one in both layouts of the app, one after the other
+  var slides = [];
+  SHOTS.forEach(function (shot) {
+    [["cf", "CurseForge"], ["mr", "Modrinth"]].forEach(function (style) {
+      slides.push({
+        name: shot[0], style: style[0],
+        es: { alt: shot[1] + ", estilo " + style[1], title: shot[3], text: shot[4] },
+        en: { alt: shot[2] + ", " + style[1] + " style", title: shot[5], text: shot[6] }
+      });
+    });
+  });
   var viewer = null;
   var lb = $("#lb");
   var triggers = $$("a[data-lb]");
@@ -116,11 +161,13 @@
     var img = $(".lb-img", lb);
     var stage = $(".lb-stage", lb);
     var count = $(".lb-count", lb);
+    var caption = $(".lb-cap", lb);
     var zoomLabel = $("[data-lb-fit]", lb);
     var zoomIn = $("[data-lb-in]", lb);
     var zoomOut = $("[data-lb-out]", lb);
     var MAX = 3; // set again for each screenshot: enough to read its smallest text
     var index = 0;
+    var opener = null; // the link that opened the viewer
     var fit = { w: 0, h: 0, cx: 0, cy: 0, W: 0, H: 0 };
     var cur = { x: 0, y: 0, s: 1 };
     var goal = { x: 0, y: 0, s: 1 };
@@ -133,21 +180,25 @@
       return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
     }
     function tf(x, y, s) { return "translate3d(" + x + "px," + y + "px,0) scale(" + s + ")"; }
-    function thumb(i) { return $("img", triggers[i]); }
-    function source(i) { return triggers[i].getAttribute("href"); }
-    function natural(i) { return thumb(i).naturalWidth || 1600; }
-    function ratio(i) { return natural(i) / (thumb(i).naturalHeight || 900); }
+    function source(i) { return "assets/shots/" + slides[i].style + "/" + lang() + "/" + slides[i].name + ".webp"; }
+    // the link on the page that shows this screenshot, if there is one
+    function linkTo(i) { return triggers.filter(function (a) { return a.getAttribute("href") === source(i); })[0]; }
+    // where the screenshot on the page is, to grow out of it or shrink back
+    function thumbRect(i) { var a = linkTo(i); return a ? $("img", a).getBoundingClientRect() : null; }
+    var SIZE = { w: 1600, h: 900 }; // every screenshot has this size
 
     // where the screenshot sits when it fits the screen
     function layout() {
       var W = lb.clientWidth || window.innerWidth, H = lb.clientHeight || window.innerHeight;
       var narrow = W < 700;
-      var side = narrow ? 10 : 92, top = narrow ? 64 : 76, bottom = narrow ? 84 : 96;
+      var side = narrow ? 10 : 92, top = narrow ? 64 : 76;
+      // never less than the caption takes, plus some air
+      var bottom = Math.max(narrow ? 84 : 96, caption.offsetHeight ? caption.offsetHeight + (narrow ? 88 : 38) : 0);
       var aw = W - side * 2, ah = H - top - bottom;
-      var r = ratio(index);
+      var r = SIZE.w / SIZE.h;
       var w = Math.max(80, Math.min(aw, ah * r)), h = w / r;
       fit = { w: w, h: h, cx: W / 2, cy: top + ah / 2, W: W, H: H };
-      MAX = Math.max(3, (2 * natural(index)) / w);
+      MAX = Math.max(3, (2 * SIZE.w) / w);
       img.style.width = w + "px";
       img.style.height = h + "px";
       img.style.left = (fit.cx - w / 2) + "px";
@@ -217,7 +268,7 @@
     }
     function toggleZoom(px, py) {
       // in to the screenshot's own size (at least 2.2×), or back out to fit
-      if (goal.s > 1.001) zoomTo(1); else zoomTo(Math.max(2.2, natural(index) / fit.w), px, py);
+      if (goal.s > 1.001) zoomTo(1); else zoomTo(Math.max(2.2, SIZE.w / fit.w), px, py);
     }
 
     // the arrow keys, once zoomed in: look further that way
@@ -228,13 +279,20 @@
     }
 
     function preload(i) {
-      var n = triggers.length;
+      var n = slides.length;
       [i - 1, i + 1].forEach(function (j) { new Image().src = source((j + n) % n); });
     }
 
     function describe() {
-      count.textContent = (index + 1) + " / " + triggers.length;
-      img.alt = thumb(index).alt;
+      count.textContent = (index + 1) + " / " + slides.length;
+      var about = slides[index][lang()];
+      img.alt = about.alt;
+      caption.textContent = "";
+      if (about.title) {
+        var title = document.createElement("strong");
+        title.textContent = about.title;
+        caption.append(title, " " + about.text);
+      }
     }
 
     function reset() {
@@ -243,8 +301,9 @@
       goal = { x: 0, y: 0, s: 1 };
     }
 
-    function open(i) {
-      index = i;
+    function open(link) {
+      opener = link;
+      var i = index = Math.max(0, slides.map(function (_, j) { return source(j); }).indexOf(link.getAttribute("href")));
       reset();
       img.src = source(i);
       describe();
@@ -259,8 +318,8 @@
       preload(i);
       if (reduced.matches) return;
       // grow out of the thumbnail that was clicked
-      var r = thumb(i).getBoundingClientRect();
-      if (r.width) {
+      var r = thumbRect(i);
+      if (r && r.width) {
         var k = r.width / fit.w;
         img.animate(
           [{ transform: tf(r.left + r.width / 2 - fit.cx, r.top + r.height / 2 - fit.cy, k) }, { transform: tf(0, 0, 1) }],
@@ -276,13 +335,13 @@
       if (pushed) { pushed = false; history.back(); }
       var finish = function () {
         lb.close();
-        triggers[index].focus({ preventScroll: true });
+        (linkTo(index) || opener).focus({ preventScroll: true });
       };
       lb.classList.remove("is-open");
       if (reduced.matches) return finish();
       // shrink back into the thumbnail of the screenshot on screen, if it can be seen
-      var r = thumb(index).getBoundingClientRect();
-      var seen = r.width && r.bottom > 0 && r.top < window.innerHeight;
+      var r = thumbRect(index);
+      var seen = r && r.width && r.bottom > 0 && r.top < window.innerHeight;
       var anim = seen
         ? img.animate(
             [{ transform: tf(cur.x, cur.y, cur.s) }, { transform: tf(r.left + r.width / 2 - fit.cx, r.top + r.height / 2 - fit.cy, r.width / fit.w) }],
@@ -297,7 +356,7 @@
 
     // to the next (dir 1) or previous (dir -1) screenshot, sliding sideways
     function go(dir, fromX) {
-      var n = triggers.length;
+      var n = slides.length;
       if (busy || n < 2) { goal.x = 0; animate(); return; }
       busy = true;
       stop();
@@ -318,9 +377,9 @@
         index = next;
         reset();
         img.src = source(index);
+        describe(); // first: the layout depends on the caption's height
         layout();
         apply();
-        describe();
         var shown = function () {
           if (out) out.cancel();
           if (!reduced.matches) {
@@ -385,7 +444,7 @@
         cur.x = goal.x = stretch(gesture.x0 + dx, rx[0], rx[1]);
         cur.y = goal.y = stretch(gesture.y0 + dy, ry[0], ry[1]);
       } else {
-        cur.x = goal.x = triggers.length > 1 ? dx : dx * 0.3;
+        cur.x = goal.x = dx;
         cur.y = goal.y = 0;
       }
       apply();
@@ -496,11 +555,11 @@
       apply();
     });
 
-    triggers.forEach(function (a, i) {
+    triggers.forEach(function (a) {
       a.addEventListener("click", function (e) {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return; // a new tab, as asked
         e.preventDefault();
-        open(i);
+        open(a);
       });
     });
 

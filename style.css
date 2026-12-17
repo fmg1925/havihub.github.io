@@ -103,6 +103,9 @@ html.lb-lock { overflow: hidden; }
 .lb-nav svg { width: 24px; height: 24px; }
 .lb-prev { left: 18px; }
 .lb-next { right: 18px; }
+.lb-cap { position: absolute; left: 50%; bottom: 26px; width: min(760px, 100% - 48px); transform: translateX(-50%); color: #a7abb6; font-size: 16px; line-height: 1.5; text-wrap: balance; pointer-events: none; }
+.lb-cap strong { color: #fff; }
+.lb.is-zoomed .lb-cap { opacity: 0; }
 
 @media (max-width: 700px) {
     .lb-bar { height: 60px; padding: 0 8px 0 16px; }
@@ -113,6 +116,7 @@ html.lb-lock { overflow: hidden; }
     .lb-nav { top: auto; bottom: 18px; margin-top: 0; width: 46px; height: 46px; }
     .lb-prev { left: 12px; }
     .lb-next { right: 12px; }
+    .lb-cap { bottom: 76px; width: calc(100% - 32px); font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
