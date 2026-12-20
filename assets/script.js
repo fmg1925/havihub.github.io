@@ -572,5 +572,41 @@
     };
   }
 
+  /* ------------------------------------------------------------ downloads */
+  // The buttons start out pointing at the releases page; once the latest
+  // release is read from the GitHub API they point straight at its files.
+  var LATEST = "https://api.github.com/repos/havihub/HaviHub/releases/latest";
+  var PREFER = {
+    windows: [/setup.*\.exe$/i, /\.msi$/i, /\.exe$/i, /win.*\.zip$/i],
+    linux: [/\.appimage$/i, /\.deb$/i, /\.rpm$/i, /linux.*\.(tar\.gz|tgz|zip)$/i]
+  };
+
+  function pick(assets, os) {
+    var list = PREFER[os];
+    for (var i = 0; i < list.length; i++) {
+      for (var j = 0; j < assets.length; j++) {
+        if (list[i].test(assets[j].name) && !/\.(sig|asc|sha256|blockmap)$/i.test(assets[j].name)) return assets[j];
+      }
+    }
+    return null;
+  }
+
+  function linkDownloads() {
+    var links = $$("a[data-dl]");
+    if (!links.length || !window.fetch) return;
+    fetch(LATEST, { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (rel) {
+        var assets = rel.assets || [];
+        links.forEach(function (a) {
+          var asset = pick(assets, a.getAttribute("data-dl"));
+          if (asset) a.setAttribute("href", asset.browser_download_url);
+          else if (rel.html_url) a.setAttribute("href", rel.html_url);
+        });
+      })
+      .catch(function () { /* the releases page stays as the link */ });
+  }
+
   applyView();
+  linkDownloads();
 })();
